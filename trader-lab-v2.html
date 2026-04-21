@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trader Lab v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f6f7f8; --color-surface: #ffffff; --color-surface-2: #f1f4f6; --color-surface-offset: #e9eef2; --color-border: #d8e0e6;
+      --color-text: #121a22; --color-text-muted: #5b6a77; --color-text-faint: #91a0ad; --color-text-inverse: #f7fbff;
+      --color-primary: #13a06f; --color-primary-hover: #0d7a54; --color-primary-soft: #dff6ed;
+      --color-danger: #d64b58; --color-danger-soft: #fce8ea; --color-warning: #d89a1d; --color-blue: #2676ff; --color-blue-soft: #e8f0ff;
+      --shadow-sm: 0 1px 2px rgba(18,26,34,.06); --shadow-md: 0 10px 30px rgba(18,26,34,.08); --shadow-lg: 0 18px 50px rgba(18,26,34,.14);
+      --radius-sm: .5rem; --radius-md: .85rem; --radius-lg: 1.2rem; --radius-xl: 1.5rem; --radius-full: 999px;
+      --font-body: 'Inter', system-ui, sans-serif; --font-display: 'Manrope', 'Inter', sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #0e141a; --color-surface: #141d25; --color-surface-2: #18222b; --color-surface-offset: #1f2b36; --color-border: #263441;
+      --color-text: #edf3f7; --color-text-muted: #a8b5c0; --color-text-faint: #738290; --color-text-inverse: #0f151b;
+      --color-primary: #3bd09b; --color-primary-hover: #6ee0b8; --color-primary-soft: rgba(59,208,155,.14);
+      --color-danger: #ff7582; --color-danger-soft: rgba(255,117,130,.14); --color-warning: #f3b33d; --color-blue: #7eb1ff; --color-blue-soft: rgba(126,177,255,.16);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.25); --shadow-md: 0 10px 30px rgba(0,0,0,.25); --shadow-lg: 0 18px 50px rgba(0,0,0,.36);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+    body{min-height:100vh;font-family:var(--font-body);font-size:var(--text-base);background:var(--color-bg);color:var(--color-text);line-height:1.55}
+    img,svg,canvas{display:block;max-width:100%}
+    button,input,select,textarea{font:inherit;color:inherit}
+    a{text-decoration:none;color:inherit}
+    button{cursor:pointer;border:none;background:none}
+    :focus-visible{outline:2px solid var(--color-primary);outline-offset:3px;border-radius:var(--radius-sm)}
+    .app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+    .sidebar{padding:var(--space-6);background:var(--color-surface);border-right:1px solid var(--color-border);display:flex;flex-direction:column;gap:var(--space-6);position:sticky;top:0;height:100vh;overflow:auto}
+    .brand{display:flex;align-items:center;gap:var(--space-3)}
+    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,var(--color-primary),var(--color-blue));display:grid;place-items:center;color:white;box-shadow:var(--shadow-md)}
+    .brand h1{font-family:var(--font-display);font-size:var(--text-lg);letter-spacing:-.03em}
+    .brand p{font-size:var(--text-xs);color:var(--color-text-muted)}
+    .nav{display:grid;gap:var(--space-2)}
+    .nav button{display:flex;align-items:center;gap:var(--space-3);padding:.9rem 1rem;border-radius:var(--radius-md);color:var(--color-text-muted);text-align:left;min-height:44px}
+    .nav button.active,.nav button:hover{background:var(--color-surface-2);color:var(--color-text)}
+    .sidebar-card{padding:var(--space-4);border-radius:var(--radius-lg);background:linear-gradient(180deg,var(--color-surface-2),var(--color-surface));border:1px solid var(--color-border)}
+    .sidebar-card h3{font-size:var(--text-sm);margin-bottom:var(--space-2)}
+    .sidebar-card p{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-4)}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+    .switch{width:46px;height:28px;border-radius:999px;background:var(--color-surface-offset);padding:4px;position:relative}
+    .switch::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--color-surface);position:absolute;left:4px;top:4px;transition:.18s ease}
+    .switch.on{background:var(--color-primary)} .switch.on::after{left:22px}
+    .main{display:flex;flex-direction:column;min-width:0}
+    .topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--color-bg) 88%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--color-border);padding:var(--space-4) var(--space-6);display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)}
+    .search{display:flex;align-items:center;gap:var(--space-3);flex:1;max-width:430px;padding:.9rem 1rem;border-radius:var(--radius-full);background:var(--color-surface);border:1px solid var(--color-border)}
+    .search input{border:none;outline:none;background:transparent;width:100%}
+    .top-actions{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+    .icon-btn,.pill-btn,.auth-btn{min-height:44px;border-radius:var(--radius-full);padding:.75rem 1rem;background:var(--color-surface);border:1px solid var(--color-border);display:inline-flex;align-items:center;gap:.6rem}
+    .pill-btn.primary,.auth-btn.primary{background:var(--color-text);color:var(--color-text-inverse);border-color:transparent}
+    .content{padding:var(--space-6);display:grid;gap:var(--space-6)}
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:var(--space-6);align-items:stretch}
+    .hero-card,.panel,.stat,.lesson-card,.journal-card,.auth-panel{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm)}
+    .hero-card{padding:var(--space-8);display:flex;flex-direction:column;justify-content:space-between;min-height:320px;background:radial-gradient(circle at top left,var(--color-primary-soft),transparent 40%), var(--color-surface)}
+    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;background:var(--color-surface);border:1px solid var(--color-border);padding:.45rem .75rem;border-radius:var(--radius-full);font-size:var(--text-xs);color:var(--color-text-muted);width:max-content}
+    .hero h2{font-family:var(--font-display);font-size:var(--text-2xl);line-height:1.02;letter-spacing:-.05em;max-width:14ch;margin:var(--space-4) 0}
+    .hero p{max-width:58ch;color:var(--color-text-muted)}
+    .hero-actions{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-6)}
+    .hero-side{display:grid;gap:var(--space-4)}
+    .mini-card{padding:var(--space-5);border-radius:var(--radius-lg);background:var(--color-surface);border:1px solid var(--color-border)}
+    .mini-card .label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-2)}
+    .mini-card strong{font-family:var(--font-display);font-size:var(--text-xl);letter-spacing:-.04em}
+    .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4)}
+    .stat{padding:var(--space-5)}
+    .stat .label{font-size:var(--text-xs);color:var(--color-text-muted);margin-bottom:var(--space-2)}
+    .stat strong{font-size:var(--text-xl);font-family:var(--font-display);letter-spacing:-.04em}
+    .delta{font-size:var(--text-xs);margin-top:var(--space-2)} .up{color:var(--color-primary)} .down{color:var(--color-danger)}
+    .dashboard-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:var(--space-6)}
+    .panel{padding:var(--space-5)}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-5)}
+    .panel h3,.auth-panel h3{font-size:var(--text-lg);font-family:var(--font-display);letter-spacing:-.03em}
+    .panel p,.auth-panel p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .ticker-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+    .ticker{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2)}
+    .ticker span{display:block;font-size:var(--text-xs);color:var(--color-text-muted)}
+    .ticker strong{font-size:var(--text-lg)}
+    .buy{color:var(--color-primary)} .sell{color:var(--color-danger)} .short{color:var(--color-warning)}
+    .chart-wrap{height:320px}
+    .activity-list,.lesson-list,.journal-list,.privacy-list{display:grid;gap:var(--space-3)}
+    .activity-item,.lesson-card,.journal-card,.privacy-item{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-border)}
+    .activity-item small,.journal-meta,.lesson-meta{color:var(--color-text-muted);font-size:var(--text-xs)}
+    .activity-item strong,.lesson-card h4,.journal-card h4,.privacy-item strong{display:block;margin:.3rem 0 .45rem 0;font-size:var(--text-base)}
+    .twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-6)}
+    .tag{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .7rem;border-radius:var(--radius-full);font-size:var(--text-xs);background:var(--color-primary-soft);color:var(--color-primary);width:max-content}
+    .progress-bar{height:10px;border-radius:999px;background:var(--color-surface-offset);overflow:hidden;margin-top:var(--space-3)}
+    .progress-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--color-primary),var(--color-blue))}
+    .section-title{display:flex;justify-content:space-between;align-items:end;gap:var(--space-3)}
+    .section-title h3{font-family:var(--font-display);font-size:var(--text-xl);letter-spacing:-.04em}
+    .muted{color:var(--color-text-muted)}
+    .auth-layout{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
+    .auth-panel{padding:var(--space-6)}
+    .auth-panel form{display:grid;gap:var(--space-4);margin-top:var(--space-5)}
+    .field{display:grid;gap:.45rem}
+    .field label{font-size:var(--text-sm);font-weight:600}
+    .field input,.field select,.field textarea{width:100%;padding:.95rem 1rem;border-radius:var(--radius-md);background:var(--color-surface-2);border:1px solid var(--color-border);outline:none}
+    .field textarea{min-height:110px;resize:vertical}
+    .cta-row{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-4)}
+    .hidden{display:none !important}
+    .footer-note{padding:var(--space-5);font-size:var(--text-sm);color:var(--color-text-muted)}
+    .mobile-nav{display:none}
+    @media (max-width: 1080px){.hero,.dashboard-grid,.twocol,.auth-layout,.grid-4{grid-template-columns:1fr}.ticker-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width: 860px){.app{grid-template-columns:1fr}.sidebar{display:none}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb, var(--color-surface) 92%, transparent);backdrop-filter:blur(12px);border-top:1px solid var(--color-border);padding:.7rem 1rem;justify-content:space-between;z-index:30}.mobile-nav button{min-height:44px;display:grid;gap:.2rem;justify-items:center;color:var(--color-text-muted);font-size:11px}.topbar{padding:var(--space-4)}.content{padding:var(--space-4);padding-bottom:5.5rem}.hero-card{padding:var(--space-6)}.hero h2{max-width:100%}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-label="Trader Lab logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 16 9 11l3 3 8-8"></path><path d="M18 6h2v2"></path><path d="M4 20h16"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Trader Lab</h1>
+          <p>Validate, teach, simulate.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="active" data-section-target="landing">🚀 Landing</button>
+        <button data-section-target="onboarding">✨ Onboarding</button>
+        <button data-section-target="dashboard">🏠 Dashboard</button>
+        <button data-section-target="learn">🎓 Learn</button>
+        <button data-section-target="trade">📈 Paper Trade</button>
+        <button data-section-target="journal">📝 Journal</button>
+        <button data-section-target="profile">👤 Profile</button>
+        <button data-section-target="stack">🧠 Stack</button>
+        <button data-section-target="auth">🔐 Auth</button>
+      </nav>
+      <div class="sidebar-card">
+        <h3>Behavior Coach</h3>
+        <p>You overtraded after two losses today. Review the discipline module before opening the next position.</p>
+        <span class="tag">Impulse score: 62 / 100</span>
+      </div>
+      <div class="sidebar-card">
+        <div class="toggle-row">
+          <div>
+            <h3>Theme</h3>
+            <p>Switch between light and dark mode.</p>
+          </div>
+          <button class="switch" id="themeToggle" aria-label="Toggle theme"></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search" aria-label="Search ticker">
+          <span>🔍</span>
+          <input id="tickerInput" type="text" placeholder="Search ticker, lesson, or simulation" value="AAPL" />
+        </label>
+        <div class="top-actions">
+          <button class="icon-btn" id="runSearch">Load ticker</button>
+          <button class="icon-btn" id="liveToggle">Live demo: On</button>
+          <button class="auth-btn primary" data-section-target="auth">Join waitlist</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="landing" class="section-view">
+          <div class="hero">
+            <article class="hero-card">
+              <div>
+                <span class="eyebrow">Validation machine + app shell</span>
+                <h2>Train better decisions before real money is on the line.</h2>
+                <p>This expanded prototype includes a landing page, onboarding flow, pricing test surface, consent-aware settings, and a roadmap for real auth, market data, analytics, and backend systems.</p>
+              </div>
+              <div>
+                <div class="hero-actions">
+                  <button class="pill-btn primary" data-section-target="onboarding">Start onboarding</button>
+                  <button class="pill-btn" data-section-target="trade">Try a demo trade</button>
+                </div>
+              </div>
+            </article>
+            <div class="hero-side">
+              <div class="mini-card"><div class="label">Waitlist conversion test</div><strong>18.4%</strong><p class="muted">Mock KPI for launch messaging.</p></div>
+              <div class="mini-card"><div class="label">Top fake door click</div><strong>AI trade coach</strong><p class="muted">Strong premium demand signal.</p></div>
+            </div>
+          </div>
+          <div class="twocol">
+            <section class="panel">
+              <div class="panel-head"><div><h3>Feature value proposition</h3><p>Minimal, clear, beginner-safe positioning.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Learn faster</strong><p class="muted">Short lessons, adaptive quizzes, and scenario-based practice target real decision habits.</p></div>
+                <div class="privacy-item"><strong>Practice safely</strong><p class="muted">Paper trading uses fake money with realistic fees, slippage, and stress simulations before any live brokerage integration.</p></div>
+                <div class="privacy-item"><strong>Improve with feedback</strong><p class="muted">Mistakes are explained in plain language, with lesson recommendations tied to behavior patterns.</p></div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h3>Validation tools</h3><p>Test demand before full engineering spend.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Waitlist signup</strong><p class="muted">Capture interest and segment by experience level and goal.</p></div>
+                <div class="privacy-item"><strong>Fake door tests</strong><p class="muted">Measure demand for AI review, certification, and advanced analytics before building them.</p></div>
+                <div class="privacy-item"><strong>Pricing experiment</strong><p class="muted">Show a mock premium plan to test willingness to pay and message framing.</p></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="onboarding" class="section-view hidden">
+          <div class="section-title"><div><h3>Onboarding flow</h3><p class="muted">Checklist-based setup with quick path to first value.</p></div></div>
+          <div class="auth-layout">
+            <div class="auth-panel">
+              <h3>Checklist</h3>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>1. Choose your level</strong><p class="muted">Beginner, intermediate, or advanced controls lesson pacing and interface density.</p></div>
+                <div class="privacy-item"><strong>2. Pick your goal</strong><p class="muted">Focus on discipline, chart reading, strategy practice, or reducing emotional exits.</p></div>
+                <div class="privacy-item"><strong>3. Accept data preferences</strong><p class="muted">Users opt in to analytics, coaching, and anonymized research separately.</p></div>
+                <div class="privacy-item"><strong>4. Complete the first guided trade</strong><p class="muted">A quick walkthrough gets users to the simulator and journal immediately.</p></div>
+              </div>
+            </div>
+            <div class="auth-panel">
+              <h3>Adaptive setup</h3>
+              <form>
+                <div class="field"><label>Experience level</label><select><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+                <div class="field"><label>Main goal</label><select><option>Stop overtrading</option><option>Learn basics</option><option>Improve consistency</option><option>Practice risk management</option></select></div>
+                <div class="field"><label>Preferred lesson length</label><select><option>5 minutes</option><option>10 minutes</option><option>15 minutes</option></select></div>
+                <div class="cta-row"><button class="auth-btn primary" type="button" id="savePrefBtn">Save preferences</button><button class="auth-btn" type="button" id="tourBtn">Run product tour</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="dashboard" class="section-view hidden">
+          <div class="hero">
+            <article class="hero-card">
+              <div>
+                <span class="eyebrow">Minimal learning + trading simulator</span>
+                <h2>Practice trading behavior, not just price prediction.</h2>
+                <p>A mobile-first app shell that blends guided learning, realistic paper trading, behavioral scoring, and clear privacy controls into one clean experience.</p>
+              </div>
+              <div>
+                <div class="hero-actions">
+                  <button class="pill-btn primary" data-section-target="trade">Start a mock trade</button>
+                  <button class="pill-btn" data-section-target="learn">Open learning path</button>
+                </div>
+              </div>
+            </article>
+            <div class="hero-side">
+              <div class="mini-card"><div class="label">Current learning path</div><strong>Intermediate discipline</strong><div class="progress-bar"><span style="width:68%"></span></div></div>
+              <div class="mini-card"><div class="label">Trade readiness</div><strong>74%</strong><p class="muted">Improving stop-loss discipline after last simulation.</p></div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="stat"><div class="label">Portfolio value</div><strong id="portfolioValue">$102,480</strong><div class="delta up">+2.4% this week</div></div>
+            <div class="stat"><div class="label">XP & streak</div><strong>12,860 XP</strong><div class="delta up">21 day streak</div></div>
+            <div class="stat"><div class="label">Behavior score</div><strong>Discipline 78</strong><div class="delta up">+9 vs last month</div></div>
+            <div class="stat"><div class="label">Risk profile</div><strong>Cautious learner</strong><div class="delta">Position size stable</div></div>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head"><div><h3>Paper trading dashboard</h3><p>Fake price stream first, realistic slippage and fees later.</p></div><span class="tag">Ticker: <span id="tickerLabel">AAPL</span></span></div>
+              <div class="ticker-strip">
+                <div class="ticker"><span>Price</span><strong id="priceDisplay">$182.44</strong></div>
+                <div class="ticker"><span class="buy">Buy volume</span><strong id="buyVolume">12.4k</strong></div>
+                <div class="ticker"><span class="sell">Sell volume</span><strong id="sellVolume">8.7k</strong></div>
+                <div class="ticker"><span class="short">Short interest</span><strong id="shortVolume">3.1k</strong></div>
+              </div>
+              <div class="chart-wrap"><canvas id="priceChart" aria-label="Price chart"></canvas></div>
+              <div class="cta-row"><button class="pill-btn primary" id="buyBtn">Buy</button><button class="pill-btn" id="sellBtn">Sell</button><button class="pill-btn" id="simulateBtn">Crash simulation</button></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h3>Activity feed</h3><p>Real-time coaching and simulated events.</p></div></div>
+              <div class="activity-list" id="activityFeed">
+                <div class="activity-item"><small>Now</small><strong>Lesson unlocked: Loss aversion</strong><span class="muted">Because you held losing trades 2.3x longer than winners.</span></div>
+                <div class="activity-item"><small>5m ago</small><strong>Trade review ready</strong><span class="muted">Your last exit ignored the stop-loss plan.</span></div>
+                <div class="activity-item"><small>18m ago</small><strong>What-if analysis saved</strong><span class="muted">Holding 14 minutes longer would have improved P&amp;L by 3.1%.</span></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="learn" class="section-view hidden">
+          <div class="section-title"><div><h3>Structured learning paths</h3><p class="muted">Beginner to advanced, with adaptive friction and short lessons.</p></div></div>
+          <div class="twocol">
+            <div class="panel">
+              <div class="lesson-list">
+                <article class="lesson-card"><div class="lesson-meta">Beginner · 6 min</div><h4>Market basics and order types</h4><p class="muted">Interactive cards, fast quizzes, and a guided first trade.</p><div class="progress-bar"><span style="width:100%"></span></div></article>
+                <article class="lesson-card"><div class="lesson-meta">Intermediate · 9 min</div><h4>Impulse control under volatility</h4><p class="muted">Decision tree lesson with cooldown prompts and scenario choices.</p><div class="progress-bar"><span style="width:68%"></span></div></article>
+                <article class="lesson-card"><div class="lesson-meta">Advanced · 12 min</div><h4>Crash simulation: preserve capital</h4><p class="muted">A scenario-based module with time pressure, slippage, and reflection.</p><div class="progress-bar"><span style="width:34%"></span></div></article>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>AI coach recommendations</h3><p>Behavior-linked content suggestions based on recent actions.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Overtrading detected</strong><p class="muted">You placed 6 trades in 40 minutes after two losses. Suggested next step: journaling before another position.</p></div>
+                <div class="privacy-item"><strong>Panic-sell pattern</strong><p class="muted">Fast exits during drawdowns suggest stress sensitivity. Recommended lesson: volatility breathing room.</p></div>
+                <div class="privacy-item"><strong>Slow but consistent learner</strong><p class="muted">Comprehension is rising even when speed is moderate, so difficulty can increase without overwhelming you.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="trade" class="section-view hidden">
+          <div class="section-title"><div><h3>Mock trading system</h3><p class="muted">Includes fake quotes, fees, slippage modeling, and behavior-aware nudges.</p></div></div>
+          <div class="twocol">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Order ticket</h3><p>Start simple with fake data now, connect a real API later.</p></div></div>
+              <form id="tradeForm">
+                <div class="field"><label for="asset">Ticker</label><input id="asset" value="AAPL" /></div>
+                <div class="field"><label for="side">Side</label><select id="side"><option>Buy</option><option>Sell</option><option>Short</option></select></div>
+                <div class="field"><label for="size">Position size</label><input id="size" type="number" value="10" /></div>
+                <div class="field"><label for="notes">Pre-trade reflection</label><textarea id="notes" placeholder="Why this trade? What invalidates it? What is your stop-loss?"></textarea></div>
+                <div class="cta-row"><button class="pill-btn primary" type="submit">Place simulated trade</button><button class="pill-btn" type="button" id="whatIfBtn">Run what-if analysis</button></div>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>Behavior engine</h3><p>Derived signals matter more than raw clicks.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Impulse score</strong><p class="muted">Measures speed and inconsistency before entries, especially after recent losses.</p></div>
+                <div class="privacy-item"><strong>Discipline score</strong><p class="muted">Tracks stop-loss usage, reflection completion, and whether exits match your plan.</p></div>
+                <div class="privacy-item"><strong>Loss aversion coefficient</strong><p class="muted">Compares how long you hold losers versus winners and how often you check after drawdowns.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="journal" class="section-view hidden">
+          <div class="section-title"><div><h3>Trade journal</h3><p class="muted">A reflection-first log that explains mistakes, not just outcomes.</p></div></div>
+          <div class="journal-list">
+            <article class="journal-card"><div class="journal-meta">AAPL · Buy · +1.8%</div><h4>You followed the plan and scaled out correctly.</h4><p class="muted">Exit matched target levels and avoided emotional reversal after the first pullback.</p></article>
+            <article class="journal-card"><div class="journal-meta">NVDA · Short · -2.7%</div><h4>You chased momentum after the move had already expanded.</h4><p class="muted">The failure was not the loss itself. The mistake was entering late without a defined invalidation point.</p></article>
+            <article class="journal-card"><div class="journal-meta">TSLA · Buy · what-if</div><h4>If you had held 22 minutes longer, profit could have improved by 4.2%.</h4><p class="muted">However, your rule set would still require a partial take-profit earlier, so the lesson is timing refinement, not reckless holding.</p></article>
+          </div>
+        </section>
+
+        <section id="profile" class="section-view hidden">
+          <div class="section-title"><div><h3>User profile and trust controls</h3><p class="muted">Transparent data use, opt-out settings, and growth tracking.</p></div></div>
+          <div class="twocol">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Persona summary</h3><p>Current model based on mock behavior data.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Persona</strong><p class="muted">Cautious beginner with occasional panic exits during fast drawdowns.</p></div>
+                <div class="privacy-item"><strong>Upgrade probability</strong><p class="muted">Medium, driven by strong journaling engagement and analytics usage.</p></div>
+                <div class="privacy-item"><strong>Churn risk</strong><p class="muted">Low this week because streak, lesson completion, and trade review usage are all healthy.</p></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>Privacy settings</h3><p>Behavioral data should be visible and controllable.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><div class="toggle-row"><div><strong>Analytics consent</strong><p class="muted">Allow behavior-based coaching and aggregated insights.</p></div><button class="switch on setting-switch"></button></div></div>
+                <div class="privacy-item"><div class="toggle-row"><div><strong>Anonymized research</strong><p class="muted">Share de-identified behavior patterns for product research and B2B insight testing.</p></div><button class="switch setting-switch"></button></div></div>
+                <div class="privacy-item"><div class="toggle-row"><div><strong>Leaderboards</strong><p class="muted">Optional social comparison, off by default for sensitive users.</p></div><button class="switch setting-switch"></button></div></div>
+                <div class="privacy-item"><div class="toggle-row"><div><strong>Delete account and data</strong><p class="muted">Permanent export and erase workflow should be one click away.</p></div><button class="pill-btn">Request deletion</button></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="stack" class="section-view hidden">
+          <div class="section-title"><div><h3>Production roadmap</h3><p class="muted">Everything needed after prototype validation.</p></div></div>
+          <div class="twocol">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Engineering next steps</h3><p>Backend, database, market data, and security plan.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Authentication</strong><p class="muted">Replace mock auth with MFA, OAuth or OpenID Connect, secure sessions, rate limiting, and password reset flows.</p></div>
+                <div class="privacy-item"><strong>Market data</strong><p class="muted">Start with delayed quotes for paper trading, then add licensed real-time feeds for premium workflows.</p></div>
+                <div class="privacy-item"><strong>Backend and database</strong><p class="muted">Add APIs and persistence for users, trades, portfolio snapshots, lesson state, journal entries, experiments, and consent logs.</p></div>
+                <div class="privacy-item"><strong>Analytics pipeline</strong><p class="muted">Transform product events into derived behavior metrics like discipline, impulse, churn risk, and upgrade intent.</p></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>Suggested stack</h3><p>Practical setup for MVP to scale.</p></div></div>
+              <div class="privacy-list">
+                <div class="privacy-item"><strong>Frontend</strong><p class="muted">React or Next.js with a reusable component system, then React Native or Flutter for mobile apps.</p></div>
+                <div class="privacy-item"><strong>Backend</strong><p class="muted">Node or Python services for auth, simulation, lessons, recommendations, notifications, and experimentation.</p></div>
+                <div class="privacy-item"><strong>Data layer</strong><p class="muted">Postgres for transactional data and BigQuery or Snowflake for analytics and modeling.</p></div>
+                <div class="privacy-item"><strong>Experimentation</strong><p class="muted">A/B test onboarding, fake pricing, lesson formats, reward loops, and whether hiding P&amp;L improves decision quality.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="auth" class="section-view hidden">
+          <div class="section-title"><div><h3>Authentication and waitlist</h3><p class="muted">Mock signup, login, reset, and launch capture.</p></div></div>
+          <div class="auth-layout">
+            <div class="auth-panel">
+              <h3>Waitlist signup</h3>
+              <p class="muted">Capture early demand and segment by experience level for follow-up messaging.</p>
+              <form>
+                <div class="field"><label>Email</label><input type="email" placeholder="name@email.com"></div>
+                <div class="field"><label>Experience level</label><select><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+                <div class="field"><label>What are you here for?</label><select><option>Learning only</option><option>Paper trading</option><option>AI coaching</option><option>Certification</option></select></div>
+                <button class="auth-btn primary" type="button" id="waitlistBtn">Join waitlist</button>
+              </form>
+            </div>
+            <div class="auth-panel">
+              <h3>Log in</h3>
+              <p class="muted">Mock UI for login, logout, and reset handoff.</p>
+              <form>
+                <div class="field"><label>Email</label><input type="email" placeholder="name@email.com"></div>
+                <div class="field"><label>Password</label><input type="password" placeholder="Enter password"></div>
+                <div class="cta-row"><button class="auth-btn primary" type="button">Log in</button><button class="auth-btn" type="button">Reset password</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <p class="footer-note">Prototype note: this version includes landing-page validation, onboarding, fake market data, in-memory interactions, trust controls, and a production roadmap. The next real build is secure auth, consent-aware analytics, delayed or licensed market data, persistent storage, and a service-backed API layer.</p>
+      </div>
+
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <button data-section-target="landing">Home</button>
+        <button data-section-target="onboarding">Start</button>
+        <button data-section-target="trade">Trade</button>
+        <button data-section-target="learn">Learn</button>
+        <button data-section-target="profile">Profile</button>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const setTheme = () => {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      themeToggle.classList.toggle('on', dark);
+    };
+    setTheme();
+
+    document.querySelectorAll('[data-section-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-section-target');
+        document.querySelectorAll('.section-view').forEach(s => s.classList.add('hidden'));
+        const el = document.getElementById(target);
+        if (el) el.classList.remove('hidden');
+        document.querySelectorAll('.nav button').forEach(n => n.classList.toggle('active', n.getAttribute('data-section-target') === target));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    const tickers = {
+      AAPL: { base: 182.44, buy: '12.4k', sell: '8.7k', short: '3.1k' },
+      TSLA: { base: 173.18, buy: '15.9k', sell: '11.6k', short: '6.4k' },
+      NVDA: { base: 934.22, buy: '23.4k', sell: '19.1k', short: '5.7k' },
+      AMZN: { base: 191.03, buy: '9.8k', sell: '7.2k', short: '2.4k' }
+    };
+    let activeTicker = 'AAPL';
+    let price = tickers[activeTicker].base;
+    const history = Array.from({ length: 24 }, (_, i) => +(price + Math.sin(i / 3) * 2 + (Math.random() - .5) * 1.2).toFixed(2));
+
+    const ctx = document.getElementById('priceChart');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels: history.map((_, i) => `${i + 1}`), datasets: [{ data: history, borderColor: '#13a06f', backgroundColor: 'rgba(19,160,111,.12)', fill: true, tension: .35, pointRadius: 0, borderWidth: 2.4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#7a8792' } }, y: { grid: { color: 'rgba(122,135,146,.14)' }, ticks: { color: '#7a8792' } } } }
+    });
+
+    function updateChartTheme() {
+      const darkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+      chart.options.scales.x.ticks.color = darkMode ? '#a8b5c0' : '#7a8792';
+      chart.options.scales.y.ticks.color = darkMode ? '#a8b5c0' : '#7a8792';
+      chart.options.scales.y.grid.color = darkMode ? 'rgba(168,181,192,.14)' : 'rgba(122,135,146,.14)';
+      chart.data.datasets[0].borderColor = darkMode ? '#3bd09b' : '#13a06f';
+      chart.data.datasets[0].backgroundColor = darkMode ? 'rgba(59,208,155,.14)' : 'rgba(19,160,111,.12)';
+      chart.update();
+    }
+    themeToggle.addEventListener('click', () => { dark = !dark; setTheme(); updateChartTheme(); });
+    updateChartTheme();
+
+    function bindTicker(symbol) {
+      activeTicker = symbol;
+      const data = tickers[symbol];
+      price = data.base;
+      document.getElementById('tickerLabel').textContent = symbol;
+      document.getElementById('asset').value = symbol;
+      document.getElementById('priceDisplay').textContent = `$${price.toFixed(2)}`;
+      document.getElementById('buyVolume').textContent = data.buy;
+      document.getElementById('sellVolume').textContent = data.sell;
+      document.getElementById('shortVolume').textContent = data.short;
+      history.splice(0, history.length, ...Array.from({ length: 24 }, (_, i) => +(price + Math.sin(i / 3) * 2 + (Math.random() - .5) * 1.2).toFixed(2)));
+      chart.data.labels = history.map((_, i) => `${i + 1}`);
+      chart.data.datasets[0].data = history;
+      chart.update();
+    }
+
+    document.getElementById('runSearch').addEventListener('click', () => {
+      const query = document.getElementById('tickerInput').value.trim().toUpperCase();
+      bindTicker(tickers[query] ? query : 'AAPL');
+    });
+
+    let live = true;
+    const liveToggle = document.getElementById('liveToggle');
+    liveToggle.addEventListener('click', () => {
+      live = !live;
+      liveToggle.textContent = `Live demo: ${live ? 'On' : 'Off'}`;
+    });
+
+    setInterval(() => {
+      if (!live) return;
+      const drift = (Math.random() - 0.48) * 1.8;
+      price = +(price + drift).toFixed(2);
+      if (price < 10) price = tickers[activeTicker].base;
+      history.push(price);
+      history.shift();
+      chart.data.datasets[0].data = history;
+      chart.update('none');
+      document.getElementById('priceDisplay').textContent = `$${price.toFixed(2)}`;
+      const portfolio = 102480 + (price - tickers[activeTicker].base) * 30;
+      document.getElementById('portfolioValue').textContent = `$${portfolio.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+    }, 1400);
+
+    const activityFeed = document.getElementById('activityFeed');
+    function prependActivity(title, text) {
+      const item = document.createElement('div');
+      item.className = 'activity-item';
+      item.innerHTML = `<small>Just now</small><strong>${title}</strong><span class="muted">${text}</span>`;
+      activityFeed.prepend(item);
+      if (activityFeed.children.length > 5) activityFeed.lastElementChild.remove();
+    }
+
+    document.getElementById('buyBtn').addEventListener('click', () => prependActivity('Mock buy submitted', `A simulated ${activeTicker} long entry was placed with a small slippage estimate.`));
+    document.getElementById('sellBtn').addEventListener('click', () => prependActivity('Mock sell submitted', `You closed part of the ${activeTicker} position and logged a reflection prompt.`));
+    document.getElementById('simulateBtn').addEventListener('click', () => {
+      history.splice(18, 6, ...history.slice(18, 24).map((v, i) => +(v - (i + 1) * 2.7).toFixed(2)));
+      chart.data.datasets[0].data = history;
+      chart.update();
+      prependActivity('Crash simulation triggered', 'Volatility spiked, liquidity fell, and execution delay was added to mimic stress conditions.');
+    });
+    document.getElementById('tradeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const side = document.getElementById('side').value;
+      const size = document.getElementById('size').value;
+      prependActivity('Trade journal updated', `${side} order for ${size} shares of ${document.getElementById('asset').value.toUpperCase()} saved with reflection notes.`);
+      alert('Simulated trade placed. In a real build, this would save to your backend, update the journal, and trigger analytics events if consent is enabled.');
+    });
+    document.getElementById('whatIfBtn').addEventListener('click', () => prependActivity('What-if analysis complete', 'Holding 15 minutes longer improved projected profit, but only with higher drawdown exposure.'));
+    document.getElementById('tourBtn').addEventListener('click', () => prependActivity('Interactive tour launched', 'The onboarding walkthrough highlighted search, lessons, simulator, journal, and privacy controls.'));
+    document.getElementById('savePrefBtn').addEventListener('click', () => prependActivity('Preferences saved', 'Personalization settings were captured for onboarding and learning recommendations.'));
+    document.getElementById('waitlistBtn').addEventListener('click', () => prependActivity('Waitlist signup captured', 'Lead source, user segment, and interest area were recorded for funnel analysis.'));
+    document.querySelectorAll('.setting-switch').forEach(sw => sw.addEventListener('click', () => sw.classList.toggle('on')));
+  </script>
+</body>
+</html>
